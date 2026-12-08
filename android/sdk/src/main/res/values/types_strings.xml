@@ -526,6 +526,7 @@
     <!-- These translations are used for all type.highway.*.tunnel. -->
     <string name="type.highway.cycleway.tunnel">Tunnel</string>
     <string name="type.highway.elevator">Elevator</string>
+    <string name="type.highway.escape">Emergency Escape Lane</string>
     <string name="type.highway.footway">Foot Path</string>
     <string name="type.highway.footway.sidewalk">Sidewalk</string>
     <string name="type.highway.footway.crossing">Pedestrian Crossing</string>
@@ -746,6 +747,7 @@
     <string name="type.landuse.greenfield">Greenfield</string>
     <string name="type.landuse.greenhouse_horticulture">Greenhouse</string>
     <string name="type.landuse.industrial">Industrial Area</string>
+    <string name="type.landuse.industrial.scrap_yard">Scrap Yard</string>
     <string name="type.landuse.landfill">Landfill</string>
     <string name="type.landuse.meadow">Meadow</string>
     <string name="type.landuse.military">Military Area</string>
@@ -1556,6 +1558,7 @@
     <string name="type.aerialway.platter">Platter Lift</string>
     <string name="type.aerialway.rope_tow">Rope Tow</string>
     <string name="type.aerialway.t.bar">T-bar Lift</string>
+    <string name="type.aerialway.zip_line">Zip Line</string>
     <string name="type.piste_type.downhill">Downhill Ski Run</string>
     <string name="type.piste_type.downhill.area">Downhill Ski Run</string>
     <string name="type.piste_type.downhill.advanced">Advanced Downhill Ski Run</string>

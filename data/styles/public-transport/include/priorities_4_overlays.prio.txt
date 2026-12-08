@@ -625,6 +625,7 @@
 # === 3100
 
 # amenity-water_point                               # icon z17- (also has caption(optional) z18-)
+# highway-escape                                    # pathtext z16- (also has line z16-, line::border z16-)
 # highway-raceway                                   # pathtext z16- (also has line z14-)
 # historic-aircraft                                 # icon z16- (also has caption(optional) z16-)
 # historic-locomotive                               # icon z16- (also has caption(optional) z16-)
@@ -653,6 +654,7 @@
 # aerialway-platter                                 # pathtext z15- (also has line z13-, line::dash z13-)
 # aerialway-rope_tow                                # pathtext z15- (also has line z13-, line::dash z13-)
 # aerialway-t-bar                                   # pathtext z15- (also has line z13-, line::dash z13-)
+# aerialway-zip_line                                # pathtext z15- (also has line z13-, line::dash z13-)
 # highway-residential                               # pathtext z13- (also has shield::shield z15-, line z12-, line::border z14-)
 # highway-residential-area                          # pathtext z13- (also has shield::shield z15-, line z12-, line::border z14-)
 # highway-residential-bridge                        # pathtext z13- (also has shield::shield z15-, line z12-, line::border z14-, line::bridgeblack z14-, line::bridgewhite z14-)
@@ -1449,6 +1451,7 @@
 # landuse-farmyard                                  # caption z15- (also has area z10-)
 # landuse-industrial                                # caption z15- (also has area z13-)
 # landuse-industrial-mine                           # icon z15- (also has caption(optional) z15-, area z13-)
+# landuse-industrial-scrap_yard                     # icon z15- (also has caption(optional) z15-, area z13-)
 # landuse-landfill                                  # icon z15- (also has caption(optional) z15-, area z13-)
 # landuse-quarry                                    # icon z15- (also has caption(optional) z15-, area z13-)
 # landuse-railway                                   # caption z15- (also has area z13-)
@@ -2515,6 +2518,7 @@
 # === -9850
 
 # landuse-industrial-mine                           # caption(optional) z15- (also has icon z15-, area z13-)
+# landuse-industrial-scrap_yard                     # caption(optional) z15- (also has icon z15-, area z13-)
 # landuse-landfill                                  # caption(optional) z15- (also has icon z15-, area z13-)
 # landuse-quarry                                    # caption(optional) z15- (also has icon z15-, area z13-)
 # leisure-slipway                                   # caption(optional) z17- (also has icon z17-)

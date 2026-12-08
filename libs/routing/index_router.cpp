@@ -61,8 +61,8 @@
 #include "base/logging.hpp"
 #include "base/math.hpp"
 #include "base/scope_guard.hpp"
+#include "base/scoped_timer.hpp"
 #include "base/stl_helpers.hpp"
-#include "base/timer.hpp"
 
 #include "defines.hpp"
 
@@ -1293,10 +1293,15 @@ RouterResultCode IndexRouter::AdjustRoute(Checkpoints const & checkpoints, m2::P
   return RouterResultCode::NoError;
 }
 
+RoutingOptions IndexRouter::GetRoutingOptions() const
+{
+  return RoutingOptions::LoadOptionsFromSettings(m_vehicleType);
+}
+
 unique_ptr<WorldGraph> IndexRouter::MakeWorldGraph()
 {
   // Use saved routing options for all types (car, bicycle, pedestrian).
-  RoutingOptions const routingOptions = RoutingOptions::LoadOptionsFromSettings(m_vehicleType);
+  RoutingOptions const routingOptions = GetRoutingOptions();
   /// @DebugNote
   // Add avoid roads here for debug purpose.
   // routingOptions.Add(RoutingOptions::Option::Motorway);

@@ -687,57 +687,46 @@ line|z18-[highway=residential][bridge?]::bridgeblack,
 /* 7.4 Service 15-22 ZOOM */
 
 line|z15-[highway=service],
-line|z15-[highway=service][service=busway],
 line|z15-[highway=busway],
 {color: @residential; opacity: 0.9;}
 
 line|z15[highway=service],
-line|z15[highway=service][service=busway],
 line|z15[highway=busway],
 {width: 1.2;}
 line|z15[highway=service][service=driveway]
 {width: 0;}
 line|z16[highway=service],
-line|z16[highway=service][service=busway],
 line|z16[highway=busway],
 {width: 1.6;}
 line|z17[highway=service],
-line|z17[highway=service][service=busway],
 line|z17[highway=busway],
 {width: 2;}
 line|z18[highway=service],
-line|z18[highway=service][service=busway],
 line|z18[highway=busway],
 {width: 3;}
 line|z19-[highway=service],
-line|z19-[highway=service][service=busway],
 line|z19-[highway=busway],
 {width: 4;}
 
 /* 7.5 Service tunnel 16-22 ZOOM */
 
 line|z15-[highway=service][tunnel?],
-line|z15-[highway=service][service=busway][tunnel?],
 line|z15-[highway=busway][tunnel?],
 {opacity: 0.7; casing-width: 1; casing-dashes: 5,5; color: @residential_tunnel; casing-linecap: butt; casing-color: @residential_tunnel_casing; casing-opacity: 0.7;}
 
 /* 7.6 Service bridge 15-22 ZOOM */
 
 line|z15-16[highway=service][bridge?]::bridgewhite,
-line|z15-16[highway=service][service=busway][bridge?]::bridgewhite,
 line|z15-16[highway=busway][bridge?]::bridgewhite,
 {casing-width-add: 1.5;}
 line|z17-[highway=service][bridge?]::bridgewhite,
-line|z17-[highway=service][service=busway][bridge?]::bridgewhite,
 line|z17-[highway=busway][bridge?]::bridgewhite,
 {casing-width-add: 2;}
 
 line|z15-16[highway=service][bridge?]::bridgeblack,
-line|z15-16[highway=service][service=busway][bridge?]::bridgeblack,
 line|z15-16[highway=busway][bridge?]::bridgeblack,
 {casing-width-add: 2.5;}
 line|z17-[highway=service][bridge?]::bridgeblack,
-line|z17-[highway=service][service=busway][bridge?]::bridgeblack,
 line|z17-[highway=busway][bridge?]::bridgeblack,
 {casing-width-add: 3;}
 
@@ -757,6 +746,8 @@ line|z15-[highway=footway][bicycle=designated]::cycleline,
 
 line|z13-[highway=construction],
 {color: @construction;opacity: 0.8;}
+line|z16-[highway=escape],
+{color: @construction;}
 line|z13-[highway=pedestrian][bridge?]::bridgewhite,
 line|z15-[highway=footway][bridge?]::bridgewhite,
 line|z15-[highway=cycleway][bridge?]::bridgewhite,
@@ -783,7 +774,7 @@ line|z15-[highway=track],
 {color: @track;opacity: 0.6;}
 line|z14-[highway=raceway],
 {color: @track;opacity: 0.7;}
-line|z15-[leisure=track][!area],
+line|z15-[leisure=track],
 {color: @sport2;opacity: 0.7;}
 line|z14-[highway=bridleway]
 {color: @bridleway;opacity: 0.6;}
@@ -973,22 +964,35 @@ line|z18[highway=construction],
 line|z19-[highway=construction],
 {width: 6;dashes: 18,6.2;}
 
+/* 8.5.1 Escape 16-22 ZOOM */
+
+line|z16[highway=escape],
+{width: 4;dashes: 6,3;}
+line|z17[highway=escape],
+{width: 5.5;dashes: 8,4;}
+line|z18-[highway=escape],
+{width: 8;dashes: 12,6;}
+
 /* 8.6 Track & Path 14-22 ZOOM */
 
 line|z14[highway=raceway],
 {width: 1;}
 line|z15[highway=raceway],
-line|z15[leisure=track][!area]
+line|z15[leisure=track],
 {width: 1.5;}
 line|z16[highway=raceway],
-line|z16[leisure=track][!area]
+line|z16[leisure=track],
 {width: 1.8;}
 line|z17-18[highway=raceway],
-line|z17-18[leisure=track][!area]
+line|z17-18[leisure=track],
 {width:3; opacity: 0.8;}
 line|z19-[highway=raceway],
-line|z19-[leisure=track][!area]
+line|z19-[leisure=track],
 {width:4; opacity: 0.8;}
+
+/* Reset line rules for area-mapped tracks and use a color fill */
+area|z15-[leisure=track][area],
+{width: 0; fill-color: @sport2; fill-opacity: 1;}
 
 line|z15[highway=track],
 {width: 1.4; dashes: 6,2.5;}
@@ -1240,7 +1244,6 @@ line|z14-[highway=residential]::border,
 line|z14-[highway=road]::border,
 line|z14-[highway=living_street]::border,
 line|z15-[highway=service]::border,
-line|z15-[highway=service][service=busway]::border,
 line|z15-[highway=busway]::border,
 {casing-color: @minor_road_border; casing-opacity: 0.1;}
 
@@ -1250,6 +1253,8 @@ line|z15-[highway=footway]::border,
 line|z15-[highway=ladder]::border,
 line|z15-[highway=steps]::border,
 {color: @minor_road_border; opacity: 0.1;}
+line|z16-[highway=escape]::border,
+{color: @construction_area;}
 
 line|z11-[highway=tertiary][bridge?]::border,
 line|z14-[highway=tertiary_link][bridge?]::border,
@@ -1258,7 +1263,6 @@ line|z14-[highway=residential][bridge?]::border,
 line|z14-[highway=road][bridge?]::border,
 line|z14-[highway=living_street][bridge?]::border,
 line|z15-[highway=service][bridge?]::border,
-line|z15-[highway=service][service=busway][bridge?]::border,
 line|z15-[highway=busway][bridge?]::border,
 {casing-color: @bridge_minor_road_border; casing-opacity: 1;}
 
@@ -1295,11 +1299,9 @@ line|z15-[highway=living_street]::border,
 {casing-width: 0.5;}
 
 line|z15-16[highway=service]::border,
-line|z15-16[highway=service][service=busway]::border,
 line|z15-16[highway=busway]::border,
 {casing-width: 0.25;}
 line|z17-[highway=service]::border,
-line|z17-[highway=service][service=busway]::border,
 line|z17-[highway=busway]::border,
 {casing-width: 0.5;}
 
@@ -1369,6 +1371,13 @@ line|z19-[highway=ladder]::border,
 line|z19-[highway=steps]::border,
 {width: 11; dashes: 4,3.5;}
 
+line|z16[highway=escape]::border,
+{width: 5.5;}
+line|z17[highway=escape]::border,
+{width: 7;}
+line|z18-[highway=escape]::border,
+{width: 9.5;}
+
 
 /* 8.12 Runway 12-22 ZOOM */
 
@@ -1434,15 +1443,15 @@ line|z16-[railway=abandoned],
 line|z17-[railway=turntable],
 {color: @railway; opacity: 0.7;}
 
-line|z13-[railway=light_rail][!tunnel],
-line|z13-[railway=subway][!tunnel],
+line|z13-[railway=light_rail],
+line|z13-[railway=subway],
 {color: @railway_light; opacity: 0.7;}
 
 line|z13-[railway=tram]
 {color: @tram;}
 
-line|z16-[railway=subway][!tunnel]::dash,
-line|z16-[railway=light_rail][!tunnel]::dash,
+line|z16-[railway=subway]::dash,
+line|z16-[railway=light_rail]::dash,
 {color: @railway_dash; opacity: 1;}
 
 line|z13-[railway=rail][bridge?]::bridgewhite,
@@ -1579,31 +1588,39 @@ line|z18-[railway=rail][service=service]::dash,
 {width: 2; dashes: 8.1,8.1;}
 
 
-line|z13-[railway=subway][!tunnel],
-line|z13-[railway=light_rail][!tunnel],
+line|z13-[railway=subway],
+line|z13-[railway=light_rail],
 {width: 0.8;}
-line|z14[railway=subway][!tunnel],
-line|z14[railway=light_rail][!tunnel],
+line|z14[railway=subway],
+line|z14[railway=light_rail],
 {width: 1;}
-line|z15[railway=subway][!tunnel],
-line|z15[railway=light_rail][!tunnel],
+line|z15[railway=subway],
+line|z15[railway=light_rail],
 {width: 1.2;}
-line|z16[railway=subway][!tunnel],
-line|z16[railway=light_rail][!tunnel],
+line|z16[railway=subway],
+line|z16[railway=light_rail],
 {width: 2.6;}
-line|z17-[railway=subway][!tunnel],
-line|z17-[railway=light_rail][!tunnel],
+line|z17-[railway=subway],
+line|z17-[railway=light_rail],
 {width: 2.9; opacity: 1;}
 
-line|z16[railway=subway][!tunnel]::dash,
-line|z16[railway=light_rail][!tunnel]::dash,
+line|z16[railway=subway]::dash,
+line|z16[railway=light_rail]::dash,
 {width: 1.3;dashes: 4.5,4.5;}
-line|z17[railway=subway][!tunnel]::dash,
-line|z17[railway=light_rail][!tunnel]::dash,
+line|z17[railway=subway]::dash,
+line|z17[railway=light_rail]::dash,
 {width: 2;dashes: 6.3,6.3;}
-line|z18-[railway=subway][!tunnel]::dash,
-line|z18-[railway=light_rail][!tunnel]::dash,
+line|z18-[railway=subway]::dash,
+line|z18-[railway=light_rail]::dash,
 {width: 2;dashes: 8.1,8.1;}
+
+/* Don't display underground subways and light_rail as its usually in cities and adds unnecessary noise to the map */
+line|z13-[railway=subway][tunnel],
+line|z13-[railway=light_rail][tunnel],
+{width: 0;}
+line|z16-[railway=subway][tunnel]::dash,
+line|z16-[railway=light_rail][tunnel]::dash,
+{width: 0;}
 
 
 line|z15-[railway=preserved],
@@ -1758,6 +1775,7 @@ line|z13-[aerialway=t-bar],
 line|z13-[aerialway=magic_carpet],
 line|z13-[aerialway=platter],
 line|z13-[aerialway=rope_tow],
+line|z13-[aerialway=zip_line],
 {color: @aerialway; opacity: 0.7;}
 
 line|z12-[aerialway=cable_car]::dash,
@@ -1770,6 +1788,7 @@ line|z13-[aerialway=t-bar]::dash,
 line|z13-[aerialway=magic_carpet]::dash,
 line|z13-[aerialway=platter]::dash,
 line|z13-[aerialway=rope_tow]::dash,
+line|z13-[aerialway=zip_line]::dash,
 {color: @aerialway; opacity: 0.7;}
 
 /* 10.2 Aerialway 12-22 ZOOM */
@@ -1803,6 +1822,7 @@ line|z13-15[aerialway=t-bar],
 line|z13-15[aerialway=magic_carpet],
 line|z13-15[aerialway=platter],
 line|z13-15[aerialway=rope_tow],
+line|z13-15[aerialway=zip_line],
 {width: 0.5;}
 line|z16-[aerialway=chair_lift],
 line|z16-[aerialway=drag_lift],
@@ -1811,6 +1831,7 @@ line|z16-[aerialway=t-bar],
 line|z16-[aerialway=magic_carpet],
 line|z16-[aerialway=platter],
 line|z16-[aerialway=rope_tow],
+line|z16-[aerialway=zip_line],
 {width: 1;}
 
 line|z13-14[aerialway=chair_lift]::dash,
@@ -1820,6 +1841,7 @@ line|z13-14[aerialway=t-bar]::dash,
 line|z13-14[aerialway=magic_carpet]::dash,
 line|z13-14[aerialway=platter]::dash,
 line|z13-14[aerialway=rope_tow]::dash,
+line|z13-14[aerialway=zip_line]::dash,
 {width: 2.5; dashes: 1,10; opacity: 0.5;}
 line|z15-16[aerialway=chair_lift]::dash,
 line|z15-16[aerialway=drag_lift]::dash,
@@ -1828,6 +1850,7 @@ line|z15-16[aerialway=t-bar]::dash,
 line|z15-16[aerialway=magic_carpet]::dash,
 line|z15-16[aerialway=platter]::dash,
 line|z15-16[aerialway=rope_tow]::dash,
+line|z15-16[aerialway=zip_line]::dash,
 {width: 3; dashes: 1,15;}
 line|z17-[aerialway=chair_lift]::dash,
 line|z17-[aerialway=drag_lift]::dash,
@@ -1836,6 +1859,7 @@ line|z17-[aerialway=t-bar]::dash,
 line|z17-[aerialway=magic_carpet]::dash,
 line|z17-[aerialway=platter]::dash,
 line|z17-[aerialway=rope_tow]::dash,
+line|z17-[aerialway=zip_line]::dash,
 {width: 4; dashes: 1,22; opacity: 1;}
 
 line|z19-[power=line],

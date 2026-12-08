@@ -1,15 +1,21 @@
-import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Locale
 
 plugins {
     id("com.android.library")
-    alias(libs.plugins.kotlin.android)
 }
 
 /** Sanitizes property values to either "ON" or "OFF". Nonsensical values default to "OFF". */
 private fun Project.getPropertyValueForCMake(propertyName: String): String {
     val propertyValue = (project.findProperty(propertyName) as? String)?.uppercase() ?: "OFF"
     return if (propertyValue == "ON" || propertyValue == "OFF") propertyValue else "OFF"
+}
+
+kotlin {
+    compilerOptions {
+        // TODO: Remove after upgrading to Gradle 9.0 or higher.
+        jvmTarget = JvmTarget.fromTarget("17")
+    }
 }
 
 android {
@@ -74,7 +80,7 @@ android {
             isJniDebuggable = true
             externalNativeBuild.cmake.arguments += "-DANDROID_STL=c++_shared"
             if (!project.hasProperty("disableHWAsan"))
-              externalNativeBuild.cmake.arguments += "-DENABLE_ASAN=ON"
+                externalNativeBuild.cmake.arguments += "-DENABLE_ASAN=ON"
         }
         register("beta") {
             matchingFallbacks += "release"
@@ -83,7 +89,7 @@ android {
 
     externalNativeBuild {
         cmake {
-            version = "3.22.1+"
+            version = "3.25.3+"
             path = File("../../CMakeLists.txt")
         }
     }
@@ -102,14 +108,11 @@ android {
         disable += "CustomSplashScreen"
         // https://github.com/organicmaps/organicmaps/issues/3610
         disable += "InsecureBaseConfiguration"
+        baseline = file("lint-fps.xml")
         abortOnError = true
     }
     androidResources {
         ignoreAssetsPatterns += "!design"
-    }
-    kotlinOptions {
-        // TODO: Remove after upgrading to Gradle 9.0 or higher.
-        jvmTarget = "17"
     }
 }
 
@@ -141,33 +144,10 @@ project.afterEvaluate {
             nativeTask.onlyIf { false }
         }
     }
+}
 
-    val taskNames = gradle.startParameter.taskNames
-    val keywords = listOf("assemble", "bundle", "compile", "install", "lint", "publish", "run")
-    val runSetup = taskNames.any { task ->
-        keywords.any { keyword ->
-            task.startsWith(keyword)
-        }
-    }
-    if (runSetup) {
-        val isWindows = DefaultNativePlatform.getCurrentOperatingSystem().isWindows
-        exec {
-            workingDir = File("../..")
-
-            if (!taskNames.toString().contains("Google")) {
-                environment("SKIP_MAP_DOWNLOAD", "1")
-            }
-
-            if (isWindows) {
-                environment("PYTHONUTF8", "1")
-            }
-
-            commandLine = mutableListOf(
-                if (isWindows) "C:/Program Files/Git/bin/bash.exe" else "bash",
-                "./configure.sh",
-            )
-        }
-    }
+tasks.named("preBuild") {
+    dependsOn(":executeConfigureScript")
 }
 
 tasks.withType<JavaCompile>().configureEach {

@@ -75,10 +75,19 @@ struct MapInfo
   std::map<CountType, GeneralInfo> m_byPointsCount, m_byTrgCount;
   std::map<AreaType, GeneralInfo> m_byAreaSize;
 
+  // Number of names (languages) per feature -> features count
+  std::map<uint32_t, uint64_t> m_byNamesCount;
+  // Language index -> number of features using it
+  std::map<int8_t, uint64_t> m_byLang;
+  // Total bytes and count of all names across all features
+  uint64_t m_namesTotalBytes = 0;
+  uint64_t m_namesTotalCount = 0;
+
   GeomStats m_byLineGeom, m_byAreaGeom, m_byLineGeomComparedS, m_byLineGeomComparedD, m_byAreaGeomComparedS,
       m_byAreaGeomComparedD, m_byLineGeomDup, m_byAreaGeomDup;
 
   GeneralInfo m_innerPoints, m_innerFirstPoints, m_innerStrips, m_innerSize;
+  GeneralInfo m_namedHeaders;
 };
 
 void PrintFileContainerStats(std::ostream & os, std::string const & fPath);
@@ -87,4 +96,7 @@ void CalcStats(std::string const & fPath, MapInfo & info);
 void PrintStats(std::ostream & os, MapInfo & info);
 void PrintTypeStats(std::ostream & os, MapInfo & info);
 void PrintOuterGeometryStats(std::ostream & os, MapInfo & info);
+void PrintNamesCountStats(std::ostream & os, MapInfo & info);
+void PrintLanguagesStats(std::ostream & os, MapInfo & info);
+void PrintNamesSizeStats(std::ostream & os, MapInfo & info);
 }  // namespace stats

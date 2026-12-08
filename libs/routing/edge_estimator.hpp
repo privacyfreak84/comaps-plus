@@ -9,6 +9,7 @@
 #include "geometry/point_with_altitude.hpp"
 
 #include <memory>
+#include <optional>
 
 #include "3party/ankerl/unordered_dense.h"
 
@@ -97,9 +98,17 @@ public:
    */
   double GetMaxWeightSpeedMpS() const;
 
-  // Estimates time in seconds it takes to go from point |from| to point |to| along direct fake edge.
-  double CalcOffroad(ms::LatLon const & from, ms::LatLon const & to, Purpose purpose) const;
-
+  /**
+   * @brief Estimates travel time between two points along a direct fake edge.
+   *
+   * Estimates time in seconds it takes to go from point `from` to point `to` along direct fake edge.
+   *
+   * @param from The start point.
+   * @param to The destination point.
+   * @param purpose The purpose for which the result is to be used.
+   * @return Travel time in seconds.
+   */
+  virtual double CalcOffroad(ms::LatLon const & from, ms::LatLon const & to, Purpose purpose) const;
 
   /**
    * @brief Returns the travel time along a segment.
@@ -107,14 +116,20 @@ public:
    * @param segment The segment.
    * @param road The road geometry (speed, restrictions, points) for the road which the segment is a part of.
    * @param purpose The purpose for which the result is to be used.
+   * @param weightToSegment The time needed to reach `segment`, can be used if travel time along the segment
+   * depends on when it is reached.
    * @return Travel time in seconds.
    */
-  virtual double CalcSegmentWeight(Segment const & segment, RoadGeometry const & road, Purpose purpose) const = 0;
+  virtual double CalcSegmentWeight(Segment const & segment, RoadGeometry const & road, Purpose purpose,
+                                   std::optional<double> const & weightToSegment = std::nullopt) const = 0;
 
   /**
    * @brief Returns the penalty for making a U turn.
    *
    * The penalty is a fixed amount of time, determined by the implementation.
+   *
+   * U turns are determined and the penalty is applied in `IndexGraph::GetPenalties()`,
+   * in (`index_graph.cpp`). Actual U turn detection is deferred to `IsUTurn()` in the same file.
    *
    * @param purpose The purpose for which the result is to be used.
    * @return The penalty in seconds.
@@ -134,6 +149,23 @@ public:
    * @return The penalty in seconds.
    */
   virtual double GetFerryLandingPenalty(Purpose purpose) const = 0;
+
+  /**
+   * @brief Calculates penalties for moving from `u` to `v`.
+   *
+   * The default implementation returns zero penalty. Descendants can override this method to return
+   * a penalty of their choice between any two segments.
+   *
+   * This penalty applies on top of all other penalties.
+   *
+   * @param purpose The purpose for which the weight is being calculated (choosing the best route
+   * or calculating ETA)
+   * @param u
+   * @param v
+   * @param weight Segment weight of `v`
+   */
+  virtual double GetTransitionPenalty(EdgeEstimator::Purpose purpose, Segment const & u, Segment const & v,
+                                      double weight) const { return 0.0; }
 
   /**
    * @brief Creates an `EdgeEstimator` based on maximum speeds.

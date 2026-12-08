@@ -519,6 +519,7 @@
 /* These translations are used for all type.highway.*.tunnel. */
 "type.highway.cycleway.tunnel" = "Tunnel";
 "type.highway.elevator" = "Elevator";
+"type.highway.escape" = "Emergency Escape Lane";
 "type.highway.footway" = "Foot Path";
 "type.highway.footway.sidewalk" = "Sidewalk";
 "type.highway.footway.crossing" = "Pedestrian Crossing";
@@ -738,6 +739,7 @@
 "type.landuse.greenfield" = "Greenfield";
 "type.landuse.greenhouse_horticulture" = "Greenhouse";
 "type.landuse.industrial" = "Industrial Area";
+"type.landuse.industrial.scrap_yard" = "Scrap Yard";
 "type.landuse.landfill" = "Landfill";
 "type.landuse.meadow" = "Meadow";
 "type.landuse.military" = "Military Area";
@@ -1546,6 +1548,7 @@
 "type.aerialway.platter" = "Platter Lift";
 "type.aerialway.rope_tow" = "Rope Tow";
 "type.aerialway.t.bar" = "T-bar Lift";
+"type.aerialway.zip_line" = "Zip Line";
 "type.piste_type.downhill" = "Downhill Ski Run";
 "type.piste_type.downhill.area" = "Downhill Ski Run";
 "type.piste_type.downhill.advanced" = "Advanced Downhill Ski Run";

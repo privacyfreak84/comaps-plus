@@ -27,7 +27,6 @@
 #include "generator/routing_world_roads_generator.hpp"
 #include "generator/search_index_builder.hpp"
 #include "generator/statistics.hpp"
-#include "generator/traffic_generator.hpp"
 #include "generator/transit_generator.hpp"
 #include "generator/transit_generator_experimental.hpp"
 #include "generator/unpack_mwm.hpp"
@@ -155,6 +154,7 @@ DEFINE_string(us_postcodes_dataset, "", "Path to dataset with US postcodes.");
 
 // Printing stuff.
 DEFINE_bool(stats_general, false, "Print file and feature stats.");
+DEFINE_bool(stats_names, false, "Print feature names stats: per-name-count, per-language and names size.");
 DEFINE_bool(stats_geometry, false, "Print outer geometry stats.");
 DEFINE_uint64(stats_geom_min_diff, 5,
               "Consider feature's geometry scale "
@@ -175,7 +175,6 @@ DEFINE_string(unpack_borders, "", "Convert packed_polygons to a directory of pol
 DEFINE_bool(unpack_mwm, false, "Unpack each section of mwm into a separate file with name filePath.sectionName.");
 DEFINE_bool(check_mwm, false, "Check map file to be correct.");
 DEFINE_string(delete_section, "", "Delete specified section (defines.hpp) from container.");
-DEFINE_bool(generate_traffic_keys, false, "Generate keys for the traffic map (road segment -> speed group).");
 
 DEFINE_bool(dump_mwm_tmp, false, "Prints feature builder objects from .mwm.tmp");
 
@@ -194,7 +193,7 @@ MAIN_WITH_ERROR_HANDLING([](int argc, char ** argv)
 
   Platform & pl = GetPlatform();
 
-  gflags::SetUsageMessage("Takes OSM XML data from stdin and creates data and index files in several passes.");
+  gflags::SetUsageMessage("Takes OSM data (XML or O5M, see --osm_file_type) from --osm_file_name or stdin and creates data and index files in several passes.");
   gflags::SetVersionString(pl.Version());
   gflags::ParseCommandLineFlags(&argc, &argv, true);
 
@@ -556,17 +555,11 @@ MAIN_WITH_ERROR_HANDLING([](int argc, char ** argv)
         BuildPopularPlacesFromDescriptions(dataFile);
       }
     }
-
-    if (FLAGS_generate_traffic_keys)
-    {
-      if (!traffic::GenerateTrafficKeysFromDataFile(dataFile))
-        LOG(LCRITICAL, ("Error generating traffic keys."));
-    }
   }
 
   string const dataFile = base::JoinPath(path, FLAGS_output + DATA_FILE_EXTENSION);
 
-  if (FLAGS_stats_general || FLAGS_stats_geometry || FLAGS_stats_types)
+  if (FLAGS_stats_general || FLAGS_stats_names || FLAGS_stats_geometry || FLAGS_stats_types)
   {
     LOG(LINFO, ("Calculating statistics for", dataFile));
     auto file = OfstreamWithExceptions(genInfo.GetIntermediateFileName(FLAGS_output, STATS_EXTENSION));
@@ -579,6 +572,13 @@ MAIN_WITH_ERROR_HANDLING([](int argc, char ** argv)
       LOG(LINFO, ("Writing general statistics"));
       stats::PrintFileContainerStats(file, dataFile);
       stats::PrintStats(file, info);
+    }
+    if (FLAGS_stats_names)
+    {
+      LOG(LINFO, ("Writing names statistics"));
+      stats::PrintNamesSizeStats(file, info);
+      stats::PrintNamesCountStats(file, info);
+      stats::PrintLanguagesStats(file, info);
     }
     if (FLAGS_stats_geometry)
     {

@@ -17,9 +17,18 @@ First of all get the source code. The full CoMaps sources repository is ~3Gb in 
 
 Clone the repository including all submodules (see [Special cases options](#special-cases-options) below)
 
-(if you plan to contribute and propose pull requests then use a web interface at https://codeberg.org/comaps/comaps to fork the repository first and use your fork's URL in the command below)
-
 Follow the instructions for your OS, and afterwards the repository is prepared to build a CoMaps app!
+
+### If you plan on contributing and proposing pull requests
+
+Use the web interface at https://codeberg.org/comaps/comaps to fork the repository. Then clone the main repository (https://codeberg.org/comaps/comaps.git) first and add your fork's URL as remote. This is done to avoid you forking every git submodules as they are relative (git would expect to find submodules at your user account when cloning your fork).
+
+Do this after cloning the main repository and remember to push to this remote.
+```bash
+cd comaps
+git remote add my-origin ssh://git@codeberg.org/<yourusername>/comaps.git
+```
+
 
 ## Setting up to your OS of development
 
@@ -543,16 +552,20 @@ Ensure that you have at least 20GB of free space.
 
 Perform the steps in [getting all sources](#getting-sources), including configuring the repository
 
-Enroll in the [Apple Developer Program](https://developer.apple.com/programs/) (you can run CoMaps in Simulator without this step).
+To run in the Simulator, you can skip to [Building and running](#building-and-running)
 
-### Configuring Xcode
+To run on a physical device, enroll in the [Apple Developer Program](https://developer.apple.com/programs/) (you can run CoMaps in the Simulator without this step).
+
+### Configuring Xcode for Running on a Physical Device
 
 Set up your developer account and add certificates:
 
 - Open Xcode.
-- Click "Xcode" → "Preferences".
-- Open "Account" tab.
+- Click "Xcode" → "Settings".
+- Open "Apple Accounts" tab.
 - Enter account credentials from the previous step.
+- Click on your account
+- Click on Personal Team
 - Click "Manage Certificates".
 - Click "+" and choose "Apple Development".
 - You may also need to register your Mac in your Apple Developer account.
@@ -570,8 +583,7 @@ Reconfigure the project to use your developer signing keys:
 - Choose a unique bundle identifier based on the one you chose previously (e.g. app.comapsdev.debug.widgetextension) and your team.
 
 If you want to run CoMaps on a real device, you have to remove the CarPlay entitlement. Open `iphone/Maps/CoMaps-Debug.entitlements`
-and remove the `com.apple.developer.carplay-maps` entry. Now you can sign your app again in the "Signing & Capabilities" tab. Testing CarPlay
-on a real device requires [requesting entitlements from Apple](https://developer.apple.com/documentation/carplay/requesting_carplay_entitlements).
+and remove the `com.apple.developer.carplay-maps` entry. Now you can sign your app again in the "Signing & Capabilities" tab. Testing CarPlay on a real device requires [requesting entitlements from Apple](https://developer.apple.com/documentation/carplay/requesting_carplay_entitlements).
 
 ### Building and running
 
@@ -579,10 +591,12 @@ Open `xcode/CoMaps.xcworkspace` in Xcode.
 
 Select "CoMaps" product scheme.
 
-- Choose "Your Mac (Designed for iPad)" to run on Mac without using Simulator.
 - Choose either "iPhone _" or "iPad _" to run in the Simulator.
+- Choose "Your Mac (Designed for iPad)" to run on Mac without using the Simulator.
 
 Compile and run the project ("Product" → "Run").
+
+If prompted, install Metal.
 
 ### CarPlay ###
 

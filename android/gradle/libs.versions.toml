@@ -1,13 +1,13 @@
 [versions]
 
-kotlin = "2.2.20"
+kotlin = "2.4.20"
 googleGuava = "33.6.0-android" # 33.7 requires minSDK 23
 huaweiPublish = "1.4.2"
 androidMaterial = "1.12.0" # 1.13 Material library version doesn't render properly alpha properties on map buttons, 1.14 requires minSDK 23
 jetbrainsKotlinBom = "2.4.21"
-androidGradlePlugin = "8.13.2"
+androidGradlePlugin = "9.4.1"
 androidToolsDesugar = "2.1.5"
-tripletPlayPublisher = "3.13.0"
+tripletPlayPublisher = "4.1.1"
 microgServicesLocation = "0.3.14.250932"
 appDevNextAndroidChart = "3.1.0.31" # 4.x requires minSDK 23
 dependencyUpdatesPlugin = "0.66.0"
@@ -28,11 +28,13 @@ androidxAppCompat = "1.7.1" # 1.8 requires minSDK 23
 androidxAnnotation = "1.11.0"
 androidxCustomView = "1.2.0"
 androidxPreference = "1.2.1"
-androidxWorkRuntime = "2.10.5"
+# TODO: androidxWorkRuntime 2.11 upgrade will make special keep rules in proguard-rules.pro redundant
+androidxWorkRuntime = "2.10.5" # 2.11 requires minSDK 23, 2.12 requires SDK 24
 androidxDocumentFile = "1.1.0"
 androidxRecyclerView = "1.4.0"
 androidxConstraintLayout = "2.2.2"
 androidxLifecycleProcess = "2.9.4" # 2.10 requires minSDK 23
+androidxComposeBom = "2025.11.01"
 
 [libraries]
 google-guava = { module = "com.google.guava:guava", version.ref = "googleGuava" }
@@ -68,8 +70,16 @@ androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayo
 androidx-car-app-projected = { module = "androidx.car.app:app-projected", version.ref = "androidxCarApp" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidxLifecycleProcess" }
 
+# Compose
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidxComposeBom" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+androidx-compose-activity = { group = "androidx.activity", name = "activity-compose" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-text = { group = "androidx.compose.ui", name = "ui-text" }
+
 [plugins]
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 android-library= { id = "com.android.library", version.ref = "androidGradlePlugin" }
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 dependencyUpdates = { id = "io.github.ben-manes.versions", version.ref = "dependencyUpdatesPlugin" }

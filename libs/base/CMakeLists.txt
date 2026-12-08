@@ -60,8 +60,9 @@ set(SRC
   random.hpp
   range_iterator.hpp
   ref_counted.hpp
-  rolling_hash.hpp
   scope_guard.hpp
+  scoped_timer.cpp
+  scoped_timer.hpp
   set_operations.hpp
   shared_buffer_manager.cpp
   shared_buffer_manager.hpp
@@ -117,7 +118,7 @@ target_link_libraries(${PROJECT_NAME} INTERFACE Threads::Threads)
 target_link_libraries(${PROJECT_NAME} PUBLIC utf8cpp::utf8cpp)
 
 if (NOT WITH_SYSTEM_PROVIDED_3PARTY)
-  target_include_directories(${PROJECT_NAME} PRIVATE "${OMIM_ROOT}/3party/fast_double_parser/include")
+  target_include_directories(${PROJECT_NAME} PRIVATE "${OMIM_ROOT}/3party/fast_float/include")
 endif()
 
 omim_add_test_subdirectory(base_tests)

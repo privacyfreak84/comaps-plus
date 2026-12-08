@@ -413,7 +413,6 @@ Framework::Framework(FrameworkParams const & params, bool loadMaps)
   /// @todo Uncomment when we will integrate a traffic provider.
   // m_trafficManager.SetCurrentDataVersion(m_storage.GetCurrentDataVersion());
   // m_trafficManager.SetSimplifiedColorScheme(LoadTrafficSimplifiedColors());
-  // m_trafficManager.SetEnabled(MapModeHasTraffic());
 
   m_isolinesManager.SetEnabled(HasContourLinesLayer());
 
@@ -472,7 +471,6 @@ void Framework::OnCountryFileDownloaded(storage::CountryId const &, storage::Loc
       rect = id.GetInfo()->m_bordersRect;
   }
 
-  m_trafficManager.Invalidate();
   m_transitManager.Invalidate();
   m_isolinesManager.Invalidate();
 
@@ -616,7 +614,7 @@ void Framework::FillPointInfoForBookmark(Bookmark const & bmk, place_page::Info 
 {
   // Convert indices to sorted classifier types.
   Classificator const & cl = classif();
-  buffer_vector<uint8_t, 8> types;
+  buffer_vector<uint32_t, 8> types;
   for (uint32_t i : bmk.GetData().m_featureTypes)
     types.push_back(cl.GetTypeForIndex(i));
   std::sort(types.begin(), types.end());
@@ -3109,6 +3107,11 @@ bool Framework::ParseDrapeDebugCommand(string const & query)
     return true;
   }
 #endif
+  if (query == "?crash")
+  {
+    *((int volatile *)0) = 1;
+    return true;  // umm
+  }
   return false;
 }
 
@@ -3599,6 +3602,12 @@ bool Framework::ParseSearchQueryCommand(search::SearchParams const & params)
     m_storage.RunCountriesCheckAsyncSaveOnly();
     return true;
   }
+
+  /*
+   * Search commands (currently `?reviews` and `?wiki`) are implemented in the search engine itself
+   * and not parsed here. Upon encountering one of them, this function will return false, causing the
+   * caller to pass the command to the search engine as a regular search term.
+   */
 
   return false;
 }

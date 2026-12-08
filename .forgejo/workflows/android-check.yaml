@@ -13,6 +13,7 @@ on:
       - CMakeLists.txt
       - defines.hpp
       - .forgejo/workflows/android-check.yaml  # Run check on self change
+      - .forgejo/actions/setup-gradle/**
       - libs/**
       - '!**/*_tests/**'
       - '!libs/**/*apple*'
@@ -55,6 +56,9 @@ jobs:
           path: data/world_mwm
           key: world-mwm
 
+      - name: Setup Gradle
+        uses: ./.forgejo/actions/setup-gradle
+
       - name: Lint
         shell: bash
         working-directory: android
@@ -95,17 +99,24 @@ jobs:
           path: data/world_mwm
           key: world-mwm
 
+      - name: Setup Gradle
+        uses: ./.forgejo/actions/setup-gradle
+
       - name: Compile
         shell: bash
         working-directory: android
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          NEXUS_USER: ci
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
         run: ./gradlew -P${{ matrix.arch }} test${{ matrix.flavor }}UnitTest test${{ matrix.type }}UnitTest assemble${{ matrix.flavor }}
 
       - name: Upload apk
         uses: actions/upload-artifact@v3
+        continue-on-error: true
         with:
+          retention-days: 3
           name: android-${{ matrix.flavor }}
           path: android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error

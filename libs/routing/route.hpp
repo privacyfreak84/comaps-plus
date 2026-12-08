@@ -164,12 +164,22 @@ public:
     friend std::string DebugPrint(RoadNameInfo const & rni);
   };
 
+  /**
+   * @brief Constructs a new `RouteSegment`.
+   *
+   * @param segment The segment on the map
+   * @param turn Turn information for route description and driver instructions
+   * @param junction Coordinates of the turn maneuver described by `turn`
+   * @param roadNameInfo Cached map information about the segment, used for rendering road information
+   * @param onRoundabout Whether the segment is part of a roundabout (false for fake segments)
+   */
   RouteSegment(Segment const & segment, turns::TurnItem const & turn, geometry::PointWithAltitude const & junction,
-               RoadNameInfo const & roadNameInfo)
+               RoadNameInfo const & roadNameInfo, bool const onRoundabout)
     : m_segment(segment)
     , m_turn(turn)
     , m_junction(junction)
     , m_roadNameInfo(roadNameInfo)
+    , m_onRoundabout(onRoundabout)
     , m_transitInfo(nullptr)
   {}
 
@@ -217,6 +227,11 @@ public:
    * Distance is measured up to the end of the current segment, i.e. including the segment. For the
    * first segment, this is identical to the length of the segment; for the last segment, it is
    * identical to the length of the entire route.
+   *
+   * Note that real segments may not be counted in full if they are preceded or followed by a fake
+   * segment: the transition between the real and the fake segment may occur anywhere on the real segment
+   * (not just at its endpoints), so that only part of the segment is used for the route. Only that
+   * part will be counted, not necessarily the whole segment.
    */
   double GetDistFromBeginningMeters() const { return m_distFromBeginningMeters; }
   double GetDistFromBeginningMerc() const { return m_distFromBeginningMerc; }
@@ -227,6 +242,11 @@ public:
    * Travel time is the ETA from the beginning of the route to the end of the current segment, i.e.
    * including the segment. For the first segment, this is identical to the travel time along the
    * segment; for the last segment, it is identical to the travel time along the entire route.
+   *
+   * Note that real segments may not be counted in full if they are preceded or followed by a fake
+   * segment: the transition between the real and the fake segment may occur anywhere on the real segment
+   * (not just at its endpoints), so that only part of the segment is used for the route. Only that
+   * part will be counted, not necessarily the whole segment.
    */
   double GetTimeFromBeginningSec() const { return m_timeFromBeginningS; }
 
@@ -245,6 +265,8 @@ public:
   SpeedInUnits const & GetSpeedLimit() const { return m_speedLimit; }
   void SetSpeedLimit(SpeedInUnits const & speed) { m_speedLimit = speed; }
 
+  bool IsOnRoundabout() const { return m_onRoundabout; }
+
 private:
   Segment m_segment;
 
@@ -258,6 +280,9 @@ private:
 
   /// RoadNameInfo of |m_segment| if any. Otherwise |m_roadNameInfo| is empty.
   RoadNameInfo m_roadNameInfo;
+
+  /** @brief Whether the road is part of a roundabout. */
+  bool m_onRoundabout = false;
 
   /// Speed limit of |m_segment| if any.
   SpeedInUnits m_speedLimit;

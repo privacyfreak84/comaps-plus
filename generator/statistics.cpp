@@ -5,10 +5,14 @@
 
 #include "geometry/mercator.hpp"
 
+#include "i18n/localisation.hpp"
+
 #include "base/logging.hpp"
 #include "base/string_utils.hpp"
 
 #include <iterator>
+#include <sstream>
+#include <vector>
 
 namespace stats
 {
@@ -58,6 +62,12 @@ public:
     m_info.m_innerFirstPoints.Add(innerStats.m_firstPoints);
     m_info.m_innerStrips.Add(innerStats.m_strips);
     m_info.m_innerSize.Add(innerStats.m_size);
+
+    auto const & names = f.GetNames();
+    auto const langsCount = names.CountLangs();
+    auto const hasName = langsCount != 0;
+    if (hasName)
+      m_info.m_namedHeaders.Add(innerStats.m_size, 0, 0, true);
 
     // Get size stats and load the best geometry.
     FeatureType::GeomStat const geom = f.GetOuterGeometryStats();
@@ -134,7 +144,14 @@ public:
       { area += mercator::AreaOnEarth(p1, p2, p3); }, FeatureType::BEST_GEOMETRY);
     }
 
-    auto const hasName = f.GetNames().CountLangs() != 0;
+    ++m_info.m_byNamesCount[static_cast<uint32_t>(langsCount)];
+    names.ForEach([this](int8_t langIndex, std::string_view name)
+    {
+      ++m_info.m_byLang[langIndex];
+      // +1 for the language code byte stored before each name.
+      m_info.m_namesTotalBytes += name.size() + 1;
+      ++m_info.m_namesTotalCount;
+    });
 
     m_info.m_byGeomType[f.GetGeomType()].Add(allSize, len, area, hasName);
 
@@ -232,6 +249,7 @@ struct greater_count
 void PrintStats(std::ostream & os, MapInfo & info)
 {
   PrintInfo(os, "Feature headers", info.m_innerSize, 30);
+  PrintInfo(os, "incl. named", info.m_namedHeaders, 30);
   PrintInfo(os, "incl. inner points", info.m_innerPoints, 30);
   PrintInfo(os, "incl. first/base outer points", info.m_innerFirstPoints, 30);
   PrintInfo(os, "incl. inner triangles (strips)", info.m_innerStrips, 30);
@@ -305,6 +323,55 @@ void PrintOuterGeometryStats(std::ostream & os, MapInfo & info)
   os << "\nOuter AREA geometry\n";
   PrintGeometryInfo(os, "trg", info.m_geomMinDiff, info.m_geomMinFactor, info.m_byAreaGeom, info.m_byAreaGeomComparedS,
                     info.m_byAreaGeomComparedD, info.m_byAreaGeomDup);
+  os << "\n";
+}
+
+void PrintNamesCountStats(std::ostream & os, MapInfo & info)
+{
+  double const namedTotal = info.m_namedHeaders.m_count;
+
+  os << "Features by number of names\n";
+  size_t i = 0;
+  for (auto const & [namesCount, featuresCount] : info.m_byNamesCount)
+  {
+    if (namesCount > 0)
+    {
+      std::ostringstream label;
+      label << i++ << ". " << namesCount << ": ";
+      os << std::left << std::setw(30) << label.str() << std::right << std::setw(10) << featuresCount;
+      os << " (" << 100.0 * featuresCount / namedTotal << "%)";
+      os << "\n";
+    }
+  }
+  os << "\n";
+}
+
+void PrintLanguagesStats(std::ostream & os, MapInfo & info)
+{
+  double const namedTotal = info.m_namedHeaders.m_count;
+
+  os << "Most used languages\n";
+  std::vector<std::pair<localisation::LanguageIndex, uint64_t>> vec(info.m_byLang.begin(), info.m_byLang.end());
+  std::sort(vec.begin(), vec.end(), [](auto const & l, auto const & r) { return l.second > r.second; });
+  for (size_t i = 0; i < vec.size(); ++i)
+  {
+    std::ostringstream label;
+    label << i << ". " << localisation::ConvertLanguageIndexToLanguageCode(vec[i].first) << ":";
+    os << std::left << std::setw(20) << label.str() << std::right << std::setw(10) << vec[i].second << " ("
+       << 100.0 * vec[i].second / namedTotal << "%)\n";
+  }
+  os << "\n";
+}
+
+void PrintNamesSizeStats(std::ostream & os, MapInfo & info)
+{
+  os << "Names size stats\n";
+  os << std::left << std::setw(30) << "Total bytes taken by names" << std::right << std::setw(10)
+     << info.m_namesTotalBytes << "\n";
+  double const avgBytesPerName =
+      info.m_namesTotalCount != 0 ? info.m_namesTotalBytes / static_cast<double>(info.m_namesTotalCount) : 0.0;
+  os << std::left << std::setw(30) << "Avg bytes per name" << std::right << std::setw(10) << avgBytesPerName
+     << "\n";
   os << "\n";
 }
 }  // namespace stats
